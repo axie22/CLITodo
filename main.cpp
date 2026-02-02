@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include "task.h"
+#include "colors.h"
 
 int main() {
     std::vector<Task> tasks;
@@ -19,11 +20,11 @@ int main() {
 
     std::size_t taskId;
 
-    std::cout << "--- TODO LIST TOOL ---" << std::endl;
-    std::cout << "Commands: add (a), list (l), edit (e), delete (d), exit" << std::endl;
+    std::cout << Color::BOLD << Color::BLUE << "--- TODO LIST TOOL ---" << Color::RESET << std::endl;
+    std::cout << "Commands: " << Color::CYAN << "add (a), list (l), edit (e), delete (d), exit" << Color::RESET << std::endl;
 
     while (true) {
-        std::cout << "> ";
+        std::cout << Color::BOLD << Color::GREEN << "> " << Color::RESET;
         std::getline(std::cin, userInput);
 
         if (userInput == "exit") {
@@ -59,7 +60,7 @@ int main() {
             displayTasks(tasks);
         } 
         else if (userInput == "edit" || userInput == "e") {
-            if (tasks.empty()) { std::cout << "Nothing to edit.\n"; continue; }
+            if (tasks.empty()) { std::cout << Color::YELLOW << "Nothing to edit.\n" << Color::RESET; continue; }
             displayTasks(tasks);
 
             std::cout << "ID of element to edit? ";
@@ -69,7 +70,7 @@ int main() {
             try {
                 taskId = std::stoul(idInput);
             } catch (...) {
-                std::cout << "Invalid ID format.\n";
+                std::cout << Color::RED << "Invalid ID format.\n" << Color::RESET;
                 continue;
             }
             taskId--;
@@ -106,10 +107,10 @@ int main() {
             updateTask(target, newName, newDesc, newDate, (newPriority == 0 ? -1 : newPriority));
             saveTask(tasks);
 
-            std::cout << "Task updated via updateTask function!\n";
+            std::cout << Color::GREEN << "Task updated via updateTask function!" << Color::RESET << "\n";
         } else if (userInput == "delete" || userInput == "d") {
             if (tasks.size() == 0) {
-                std::cout << "Nothing to delete" << std::endl;
+                std::cout << Color::YELLOW << "Nothing to delete" << Color::RESET << std::endl;
                 continue;
             }
             displayTasks(tasks);
@@ -121,7 +122,7 @@ int main() {
             try {
                 taskId = std::stoul(idInput);
             } catch (...) {
-                std::cout << "Invalid ID format.\n";
+                std::cout << Color::RED << "Invalid ID format.\n" << Color::RESET;
                 continue;
             }
             taskId--;
@@ -131,10 +132,10 @@ int main() {
             tasks.erase(tasks.begin() + taskId);
             saveTask(tasks);
 
-            std::cout << "Task deleted successfully" << std::endl;
+            std::cout << Color::GREEN << "Task deleted successfully" << Color::RESET << std::endl;
         }
         else {
-            std::cout << "Unknown command." << std::endl;
+            std::cout << Color::RED << "Unknown command." << Color::RESET << std::endl;
         }
     }
 

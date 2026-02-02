@@ -3,6 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
+#include "colors.h"
 
 std::string getFilePath() {
     const char* home = std::getenv("HOME");
@@ -12,14 +13,24 @@ std::string getFilePath() {
 
 void displayTasks(const std::vector<Task>& taskList) {
     if (taskList.empty()) {
-        std::cout << "Task list is empty" << std::endl;
+        std::cout << Color::YELLOW << "Task list is empty." << Color::RESET << std::endl;
         return;
     }
 
+    std::cout << "\n" << Color::BOLD << Color::BLUE << "=== CURRENT TASKS ===" << Color::RESET << "\n";
     for (size_t i = 0; i < taskList.size(); ++i) {
-        std::cout << i + 1 << ". [" << taskList[i].name << "]" << '\n';
-        std::cout << "   Due: " << taskList[i].date << " | Priority: " << taskList[i].priority << '\n';
-        std::cout << "   Desc: " << taskList[i].description << "\n\n";
+        std::string priorityColor = Color::GREEN;
+        if (taskList[i].priority == 1) priorityColor = Color::RED;
+        else if (taskList[i].priority == 2) priorityColor = Color::YELLOW;
+        else if (taskList[i].priority == 3) priorityColor = Color::CYAN;
+
+        std::cout << Color::MAGENTA << (i + 1) << ". " << Color::RESET 
+                  << "[" << Color::BOLD << taskList[i].name << Color::RESET << "]\n";
+        
+        std::cout << "   Due: " << taskList[i].date 
+                  << " | Priority: " << priorityColor << taskList[i].priority << Color::RESET << '\n';
+        
+        std::cout << "   Desc: " << Color::BLUE << taskList[i].description << Color::RESET << "\n\n";
     }
 }
 
@@ -59,7 +70,7 @@ void saveTask(const std::vector<Task>& taskList) {
     }
 
     outFile.close();
-    std::cout << "Tasks saved to tasks.txt!" << std::endl;
+    std::cout << Color::GREEN << "Tasks saved to " << getFilePath() << "!" << Color::RESET << std::endl;
 }
 
 void loadTasks(std::vector<Task>& taskList) {
