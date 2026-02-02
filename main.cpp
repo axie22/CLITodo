@@ -20,7 +20,7 @@ int main() {
     std::size_t taskId;
 
     std::cout << "--- TODO LIST TOOL ---" << std::endl;
-    std::cout << "Commands: add, list, edit, exit" << std::endl;
+    std::cout << "Commands: add (a), list (l), edit (e), delete (d), exit" << std::endl;
 
     while (true) {
         std::cout << "> ";
@@ -29,7 +29,7 @@ int main() {
         if (userInput == "exit") {
             break;
         } 
-        else if (userInput == "add") {
+        else if (userInput == "add" || userInput == "a") {
             std::cout << "Task Name: ";
             std::getline(std::cin, taskName);
             
@@ -40,22 +40,38 @@ int main() {
             std::getline(std::cin, date);
 
             std::cout << "Priority Level: ";
-            std::cin >> priority;
-            std::cin.ignore(1000, '\n');
+            std::string priorityInput;
+            std::getline(std::cin, priorityInput);
 
-            addTask(tasks, taskName, description, date, priority);
+            int priorityVal = 3;
+            try {
+                if (!priorityInput.empty()) {
+                    priorityVal = std::stoi(priorityInput);
+                }
+            } catch (...) {
+                priorityVal = 3;
+            }
+
+            addTask(tasks, taskName, description, date, priorityVal);
             saveTask(tasks);
         } 
-        else if (userInput == "list") {
+        else if (userInput == "list" || userInput == "l") {
             displayTasks(tasks);
         } 
-        else if (userInput == "edit") {
+        else if (userInput == "edit" || userInput == "e") {
             if (tasks.empty()) { std::cout << "Nothing to edit.\n"; continue; }
             displayTasks(tasks);
 
             std::cout << "ID of element to edit? ";
-            std::cin >> taskId;
-            std::cin.ignore(1000, '\n');
+            std::string idInput;
+            std::getline(std::cin, idInput);
+            
+            try {
+                taskId = std::stoul(idInput);
+            } catch (...) {
+                std::cout << "Invalid ID format.\n";
+                continue;
+            }
             taskId--;
 
             if (!validateTask(tasks, taskId)) { continue; }
@@ -91,7 +107,7 @@ int main() {
             saveTask(tasks);
 
             std::cout << "Task updated via updateTask function!\n";
-        } else if (userInput == "delete") {
+        } else if (userInput == "delete" || userInput == "d") {
             if (tasks.size() == 0) {
                 std::cout << "Nothing to delete" << std::endl;
                 continue;
@@ -99,8 +115,15 @@ int main() {
             displayTasks(tasks);
             
             std::cout << "ID of element to delete: ";
-            std::cin >> taskId;
-            std::cin.ignore(1000, '\n');
+            std::string idInput;
+            std::getline(std::cin, idInput);
+            
+            try {
+                taskId = std::stoul(idInput);
+            } catch (...) {
+                std::cout << "Invalid ID format.\n";
+                continue;
+            }
             taskId--;
 
             if (!validateTask(tasks, taskId)) { continue; }
