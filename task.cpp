@@ -2,6 +2,13 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <cstdlib>
+
+std::string getFilePath() {
+    const char* home = std::getenv("HOME");
+    if (home == nullptr) return "tasks.txt";
+    return std::string(home) + "/Documents/.todo_tasks.txt";
+}
 
 void displayTasks(const std::vector<Task>& taskList) {
     if (taskList.empty()) {
@@ -37,7 +44,7 @@ void updateTask(Task& target, const std::string& name, const std::string& desc, 
 }
 
 void saveTask(const std::vector<Task>& taskList) {
-    std::ofstream outFile("tasks.txt");
+    std::ofstream outFile(getFilePath());
 
     if (!outFile) {
         std::cerr << "Error: Could not open file for writing!" << std::endl;
@@ -56,7 +63,8 @@ void saveTask(const std::vector<Task>& taskList) {
 }
 
 void loadTasks(std::vector<Task>& taskList) {
-    std::ifstream inFile("tasks.txt");
+    std::ifstream inFile(getFilePath());
+
     if (!inFile) {
         return;
     }
