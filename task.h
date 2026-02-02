@@ -9,6 +9,7 @@ struct Task {
     std::string description;
     std::string date;
     int priority;
+    bool isCompleted = false;
 };
 
 void displayTasks(const std::vector<Task>& taskList);

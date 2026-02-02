@@ -24,13 +24,19 @@ void displayTasks(const std::vector<Task>& taskList) {
         else if (taskList[i].priority == 2) priorityColor = Color::YELLOW;
         else if (taskList[i].priority == 3) priorityColor = Color::CYAN;
 
+        std::string checkbox = taskList[i].isCompleted ? "[X]" : "[ ]";
+        std::string nameColor = taskList[i].isCompleted ? Color::WHITE : Color::BOLD;
+
         std::cout << Color::MAGENTA << (i + 1) << ". " << Color::RESET 
-                  << "[" << Color::BOLD << taskList[i].name << Color::RESET << "]\n";
+                  << checkbox << " " << nameColor << taskList[i].name << Color::RESET << "\n";
         
-        std::cout << "   Due: " << taskList[i].date 
+        if (!taskList[i].isCompleted) {
+             std::cout << "   Due: " << taskList[i].date 
                   << " | Priority: " << priorityColor << taskList[i].priority << Color::RESET << '\n';
-        
-        std::cout << "   Desc: " << Color::BLUE << taskList[i].description << Color::RESET << "\n\n";
+             std::cout << "   Desc: " << Color::WHITE << taskList[i].description << Color::RESET << "\n\n";
+        } else {
+             std::cout << "   " << Color::WHITE << "(Completed)" << Color::RESET << "\n\n";
+        }
     }
 }
 
@@ -66,7 +72,8 @@ void saveTask(const std::vector<Task>& taskList) {
         outFile << task.name << "|" 
                 << task.description << "|" 
                 << task.date << "|" 
-                << std::to_string(task.priority) << "\n";
+                << std::to_string(task.priority) << "|"
+                << (task.isCompleted ? "1" : "0") << "\n";
     }
 
     outFile.close();
@@ -83,16 +90,18 @@ void loadTasks(std::vector<Task>& taskList) {
     std::string line;
     while (std::getline(inFile, line)) {
         std::stringstream ss(line);
-        std::string name, desc, date, priorityStr;
+        std::string name, desc, date, priorityStr, doneStr;
 
         std::getline(ss, name, '|');
         std::getline(ss, desc, '|');
         std::getline(ss, date, '|');
         std::getline(ss, priorityStr, '|');
+        std::getline(ss, doneStr, '|');
 
         if (!name.empty()) {
             int priority = std::stoi(priorityStr);
-            taskList.push_back({name, desc, date, priority});
+            bool isDone = (doneStr == "1");
+            taskList.push_back({name, desc, date, priority, isDone});
         }
     }
     inFile.close();

@@ -21,7 +21,7 @@ int main() {
     std::size_t taskId;
 
     std::cout << Color::BOLD << Color::BLUE << "--- TODO LIST TOOL ---" << Color::RESET << std::endl;
-    std::cout << "Commands: " << Color::CYAN << "add (a), list (l), edit (e), delete (d), exit" << Color::RESET << std::endl;
+    std::cout << "Commands: " << Color::CYAN << "add (a), list (l), edit (e), complete (c), delete (d), exit" << Color::RESET << std::endl;
 
     while (true) {
         std::cout << Color::BOLD << Color::GREEN << "> " << Color::RESET;
@@ -133,6 +133,28 @@ int main() {
             saveTask(tasks);
 
             std::cout << Color::GREEN << "Task deleted successfully" << Color::RESET << std::endl;
+        } else if (userInput == "complete" || userInput == "c") {
+             if (tasks.empty()) { std::cout << Color::YELLOW << "Nothing to complete.\n" << Color::RESET; continue; }
+            displayTasks(tasks);
+
+            std::cout << "ID of task to complete: ";
+            std::string idInput;
+            std::getline(std::cin, idInput);
+            
+            try {
+                taskId = std::stoul(idInput);
+            } catch (...) {
+                std::cout << Color::RED << "Invalid ID format.\n" << Color::RESET;
+                continue;
+            }
+            taskId--;
+
+            if (!validateTask(tasks, taskId)) { continue; }
+
+            tasks[taskId].isCompleted = true;
+            saveTask(tasks);
+
+            std::cout << Color::GREEN << "Task marked as completed!" << Color::RESET << std::endl;
         }
         else {
             std::cout << Color::RED << "Unknown command." << Color::RESET << std::endl;
